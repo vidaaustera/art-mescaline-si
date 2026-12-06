@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://art.mescaline.si/sitemap.xml
