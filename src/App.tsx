@@ -248,9 +248,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#050505] text-[#ededed]">
-      {/* Strict 3-Zone Top Bar */}
-      <header className="w-full border-b border-white/[0.08] bg-[#050505]/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
+      {/* Strict 3-Zone Top Bar (non-sticky on mobile to preserve viewport for canvas + controls) */}
+      <header className="w-full border-b border-white/[0.08] bg-[#050505]/90 backdrop-blur-md md:sticky md:top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 md:h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line brand wordmark */}
           <a
             href="#studio"
@@ -301,27 +301,48 @@ export default function App() {
 
       {/* Main Split-Screen Studio Hero */}
       <main id="studio" className="flex-1">
-        <section className="max-w-6xl mx-auto px-4 sm:px-8 py-10 lg:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Dominant Visual Anchor: Live Generative Canvas */}
-            <div className="lg:col-span-7 flex flex-col items-center">
-              <div className="w-full max-w-[620px] rounded-xl p-2 sm:p-2.5 bg-[#0b0b0e] border border-amber-500/20 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.9),0_0_40px_rgba(245,158,11,0.05)]">
+        <section className="max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 lg:py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-start">
+            {/* Dominant Visual Anchor: Live Generative Canvas (viewport-fitted on desktop & compact on mobile) */}
+            <div className="lg:col-span-7 lg:sticky lg:top-20 flex flex-col items-center">
+              <div className="relative w-full max-w-[min(86vw,390px)] sm:max-w-[min(80vw,480px)] lg:max-w-[min(100%,calc(100vh-11.5rem))] aspect-square rounded-xl p-1.5 sm:p-2.5 bg-[#0b0b0e] border border-amber-500/20 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.9),0_0_40px_rgba(245,158,11,0.05)]">
                 <canvas
                   ref={canvasRef}
                   width={960}
                   height={960}
                   role="img"
                   aria-label="Live generative neural resonance artwork"
-                  className="block w-full h-auto rounded-lg bg-[#050505]"
+                  className="block w-full h-full object-contain rounded-lg bg-[#050505]"
                 />
+
+                {/* On-canvas Play/Pause toggle (HTML overlay: never included in 2400px exports) */}
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  aria-label={isPlaying ? t.controls.pause : t.controls.play}
+                  title={isPlaying ? t.controls.pause : t.controls.play}
+                  className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-[#09090c]/85 hover:bg-[#14141a]/95 border border-white/15 hover:border-amber-500/50 text-[11px] font-medium text-zinc-100 backdrop-blur-md shadow-lg transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-amber-400"
+                >
+                  {isPlaying ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                      <span className="hidden sm:inline">{t.controls.pause}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                      <span className="hidden sm:inline">{t.controls.play}</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              <div className="w-full max-w-[620px] mt-3.5 flex flex-wrap items-center justify-between gap-3 text-[11px] text-zinc-500">
-                <span className="tracking-wider uppercase">{t.hero.printSpec}</span>
+              <div className="w-full max-w-[min(86vw,390px)] sm:max-w-[min(80vw,480px)] lg:max-w-[min(100%,calc(100vh-11.5rem))] mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+                <span className="tracking-wider uppercase truncate">{t.hero.printSpec}</span>
                 <button
                   type="button"
                   onClick={handleCopyHash}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 min-h-[34px] rounded-md bg-[#0d0d10] border border-white/10 hover:border-amber-500/40 text-zinc-300 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-amber-400"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 min-h-[32px] rounded-md bg-[#0d0d10] border border-white/10 hover:border-amber-500/40 text-zinc-300 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-amber-400"
                   title={t.controls.copy}
                 >
                   <span className="font-mono tabular-nums text-amber-400 font-semibold">
@@ -336,224 +357,210 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Studio Controls & Editorial Intro */}
-            <div className="lg:col-span-5 flex flex-col">
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs uppercase tracking-[0.28em] font-semibold text-amber-400">
-                  <a
-                    href="https://vastudio.si"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:underline underline-offset-4"
+            {/* Right Studio Controls & Editorial Intro (on mobile: controls sit right below canvas, intro text follows cleanly below) */}
+            <div className="lg:col-span-5 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:pr-1 flex flex-col">
+              {/* Editorial Intro: placed after controls on mobile so controls stay adjacent to the canvas, first on desktop */}
+              <div className="order-2 lg:order-1 mt-6 pt-6 border-t border-white/[0.08] lg:mt-0 lg:pt-0 lg:border-t-0">
+                <div className="flex items-center justify-between gap-4">
+                  <p className="text-xs uppercase tracking-[0.28em] font-semibold text-amber-400">
+                    <a
+                      href="https://vastudio.si"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline underline-offset-4"
+                    >
+                      VA Studio
+                    </a>{' '}
+                    {lang === 'es' ? 'Presenta' : 'Presents'}
+                  </p>
+
+                  {/* Language Switcher inside studio workspace */}
+                  <div
+                    className="inline-flex items-center p-1 rounded-lg bg-[#0d0d10] border border-white/10"
+                    role="group"
+                    aria-label="Language"
                   >
-                    VA Studio
-                  </a>{' '}
-                  {lang === 'es' ? 'Presenta' : 'Presents'}
+                    <button
+                      type="button"
+                      onClick={() => setLang('es')}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                        lang === 'es'
+                          ? 'bg-zinc-800 text-white'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      ES
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLang('en')}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                        lang === 'en'
+                          ? 'bg-zinc-800 text-white'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      EN
+                    </button>
+                  </div>
+                </div>
+
+                <h1 className="mt-2.5 font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-medium tracking-tight text-white leading-[1.08] text-balance">
+                  {t.hero.title}
+                </h1>
+
+                <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-zinc-300">
+                  {t.hero.lede}
                 </p>
 
-                {/* Language Switcher inside studio workspace */}
-                <div
-                  className="inline-flex items-center p-1 rounded-lg bg-[#0d0d10] border border-white/10"
-                  role="group"
-                  aria-label="Language"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLang('es')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                      lang === 'es'
-                        ? 'bg-zinc-800 text-white'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    ES
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLang('en')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                      lang === 'en'
-                        ? 'bg-zinc-800 text-white'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    EN
-                  </button>
-                </div>
+                <p className="mt-3 text-xs italic text-zinc-500 leading-relaxed">
+                  {t.hero.ephemeral}
+                </p>
               </div>
 
-              <h1 className="mt-3 font-serif text-4xl sm:text-5xl font-medium tracking-tight text-white leading-[1.08] text-balance">
-                {t.hero.title}
-              </h1>
+              {/* Interactive Controls Block: immediately below canvas on mobile, below intro on desktop */}
+              <div className="order-1 lg:order-2 lg:mt-5 lg:pt-5 lg:border-t lg:border-white/[0.08] space-y-4">
+                {/* Algorithmic Form Selector */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs uppercase tracking-[0.18em] font-medium text-zinc-400">
+                      {t.controls.formLabel}
+                    </span>
+                    <span className="text-xs text-zinc-500">{t.forms[form].cycle}</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+                    {FORM_IDS.map((formId) => {
+                      const active = form === formId;
+                      return (
+                        <button
+                          key={formId}
+                          type="button"
+                          onClick={() => setForm(formId)}
+                          className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-medium text-left border transition-colors cursor-pointer truncate focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                            active
+                              ? 'bg-amber-500/12 border-amber-500/50 text-amber-300'
+                              : 'bg-[#0b0b0e] border-white/10 text-zinc-300 hover:border-white/25 hover:text-white'
+                          }`}
+                        >
+                          {t.forms[formId].short}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              <p className="mt-4 text-[15px] leading-relaxed text-zinc-300">
-                {t.hero.lede}
-              </p>
-
-              {/* Algorithmic Form Selector */}
-              <div className="mt-7 pt-6 border-t border-white/[0.08]">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs uppercase tracking-[0.18em] font-medium text-zinc-400">
-                    {t.controls.formLabel}
+                {/* Chromatic Field Selector */}
+                <div className="pt-4 border-t border-white/[0.08]">
+                  <span className="block text-xs uppercase tracking-[0.18em] font-medium text-zinc-400 mb-2">
+                    {t.controls.paletteLabel}
                   </span>
-                  <span className="text-xs text-zinc-500">{t.forms[form].cycle}</span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
-                  {FORM_IDS.map((formId) => {
-                    const active = form === formId;
-                    return (
-                      <button
-                        key={formId}
-                        type="button"
-                        onClick={() => setForm(formId)}
-                        className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-medium text-left border transition-colors cursor-pointer truncate focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                          active
-                            ? 'bg-amber-500/12 border-amber-500/50 text-amber-300'
-                            : 'bg-[#0b0b0e] border-white/10 text-zinc-300 hover:border-white/25 hover:text-white'
-                        }`}
-                      >
-                        {t.forms[formId].short}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Chromatic Field Selector */}
-              <div className="mt-6 pt-5 border-t border-white/[0.08]">
-                <span className="block text-xs uppercase tracking-[0.18em] font-medium text-zinc-400 mb-3">
-                  {t.controls.paletteLabel}
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {PALETTE_IDS.map((pid) => {
-                    const active = palette === pid;
-                    return (
-                      <button
-                        key={pid}
-                        type="button"
-                        onClick={() => setPalette(pid)}
-                        className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-medium border flex items-center gap-2.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                          active
-                            ? 'bg-white/[0.06] border-amber-500/45 text-white'
-                            : 'bg-[#0b0b0e] border-white/10 text-zinc-400 hover:border-white/25 hover:text-zinc-200'
-                        }`}
-                      >
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: PALETTE_SWATCHES[pid] }}
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{t.palettes[pid]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Amplitude & Density Sliders */}
-              <div className="mt-6 pt-5 border-t border-white/[0.08] grid grid-cols-2 gap-4">
-                <label className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">{t.controls.amplitudeLabel}</span>
-                    <span className="font-mono tabular-nums text-zinc-300">
-                      {Math.round(amplitudeScale * 100)}%
-                    </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {PALETTE_IDS.map((pid) => {
+                      const active = palette === pid;
+                      return (
+                        <button
+                          key={pid}
+                          type="button"
+                          onClick={() => setPalette(pid)}
+                          className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-medium border flex items-center gap-2.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                            active
+                              ? 'bg-white/[0.06] border-amber-500/45 text-white'
+                              : 'bg-[#0b0b0e] border-white/10 text-zinc-400 hover:border-white/25 hover:text-zinc-200'
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: PALETTE_SWATCHES[pid] }}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{t.palettes[pid]}</span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={1.6}
-                    step={0.05}
-                    value={amplitudeScale}
-                    onChange={(e) => setAmplitudeScale(parseFloat(e.target.value))}
-                    className="w-full accent-amber-500 cursor-pointer"
-                  />
-                </label>
+                </div>
 
-                <label className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">{t.controls.densityLabel}</span>
-                    <span className="font-mono tabular-nums text-zinc-300">
-                      {Math.round(densityScale * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.6}
-                    max={1.4}
-                    step={0.05}
-                    value={densityScale}
-                    onChange={(e) => setDensityScale(parseFloat(e.target.value))}
-                    className="w-full accent-amber-500 cursor-pointer"
-                  />
-                </label>
-              </div>
+                {/* Amplitude & Density Sliders */}
+                <div className="pt-4 border-t border-white/[0.08] grid grid-cols-2 gap-4">
+                  <label className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-zinc-400">{t.controls.amplitudeLabel}</span>
+                      <span className="font-mono tabular-nums text-zinc-300">
+                        {Math.round(amplitudeScale * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.5}
+                      max={1.6}
+                      step={0.05}
+                      value={amplitudeScale}
+                      onChange={(e) => setAmplitudeScale(parseFloat(e.target.value))}
+                      className="w-full accent-amber-500 cursor-pointer"
+                    />
+                  </label>
 
-              {/* Studio Action Controls */}
-              <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
-                <div className="grid grid-cols-2 gap-2.5">
+                  <label className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-zinc-400">{t.controls.densityLabel}</span>
+                      <span className="font-mono tabular-nums text-zinc-300">
+                        {Math.round(densityScale * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.6}
+                      max={1.4}
+                      step={0.05}
+                      value={densityScale}
+                      onChange={(e) => setDensityScale(parseFloat(e.target.value))}
+                      className="w-full accent-amber-500 cursor-pointer"
+                    />
+                  </label>
+                </div>
+
+                {/* Studio Action Controls */}
+                <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
                   <button
                     type="button"
                     onClick={handleGenerate}
-                    className="min-h-[44px] px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t.controls.generate}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setIsPlaying((p) => !p)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-lg bg-[#111114] hover:bg-[#19191f] text-zinc-100 border border-white/15 hover:border-amber-500/40 font-semibold text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
-                  >
-                    {isPlaying ? (
-                      <>
-                        <Pause className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                        <span>{t.controls.pause}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                        <span>{t.controls.play}</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      disabled={downloadingType !== null}
+                      onClick={() => handleDownload('web')}
+                      className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0d0d10] hover:bg-[#16161b] text-zinc-200 border border-white/12 hover:border-white/25 font-medium text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                      <span>
+                        {downloadingType === 'web' ? '…' : t.controls.downloadWeb}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={downloadingType !== null}
+                      onClick={() => handleDownload('print')}
+                      className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0d0d10] hover:bg-[#16161b] text-zinc-200 border border-white/12 hover:border-white/25 font-medium text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                      <span>
+                        {downloadingType === 'print' ? '…' : t.controls.downloadPrint}
+                      </span>
+                    </button>
+                  </div>
+
+                  <p className="pt-0.5 text-[11px] text-zinc-500 text-center">
+                    {t.controls.shortcutHint}
+                  </p>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={downloadingType !== null}
-                    onClick={() => handleDownload('web')}
-                    className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0d0d10] hover:bg-[#16161b] text-zinc-200 border border-white/12 hover:border-white/25 font-medium text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                  >
-                    <Download className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                    <span>
-                      {downloadingType === 'web' ? '…' : t.controls.downloadWeb}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={downloadingType !== null}
-                    onClick={() => handleDownload('print')}
-                    className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0d0d10] hover:bg-[#16161b] text-zinc-200 border border-white/12 hover:border-white/25 font-medium text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                  >
-                    <Download className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                    <span>
-                      {downloadingType === 'print' ? '…' : t.controls.downloadPrint}
-                    </span>
-                  </button>
-                </div>
-
-                <p className="pt-1 text-[11px] text-zinc-500 text-center">
-                  {t.controls.shortcutHint}
-                </p>
               </div>
-
-              <p className="mt-4 text-xs italic text-zinc-500 leading-relaxed">
-                {t.hero.ephemeral}
-              </p>
             </div>
           </div>
         </section>
